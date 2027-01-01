@@ -15,7 +15,7 @@ window.Games.memory = function (body, content, done) {
   deck.forEach(icon => {
     const c = document.createElement("div");
     c.className = "mem-card";
-    c.innerHTML = '<div class="mem-face mem-back">❤</div><div class="mem-face mem-front"></div>';
+    c.innerHTML = '<div class="mem-face mem-back">✦</div><div class="mem-face mem-front"></div>';
     c.querySelector(".mem-front").textContent = icon;
     c.onclick = () => {
       if (lock || c.classList.contains("flip") || c.classList.contains("done")) return;

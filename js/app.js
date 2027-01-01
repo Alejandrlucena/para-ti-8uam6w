@@ -47,7 +47,7 @@
     const p = $("progress");
     p.classList.remove("hidden");
     p.innerHTML = "";
-    for (let i = 0; i < 5; i++) { const s = document.createElement("span"); s.textContent = "❤️"; if (i < n) s.className = "on"; p.appendChild(s); }
+    for (let i = 0; i < 5; i++) { const s = document.createElement("span"); s.textContent = "★"; if (i < n) s.className = "on"; p.appendChild(s); }
   }
 
   // stage: 0 bienvenida, 1-4 juegos, 5 final 1, 6 final 2
@@ -107,12 +107,25 @@
     show("final-a");
     $("stamp-btn").onclick = () => {
       $("stamp").classList.add("on");
+      document.querySelector("#final-a .doc").classList.add("thud");
+      setTimeout(() => starBurst(40), 350);
       $("stamp-btn").classList.add("hidden");
       if (navigator.vibrate) navigator.vibrate(60);
       setTimeout(() => { $("m-res").classList.remove("hidden"); if (m.vale) $("m-vale").classList.remove("hidden"); $("m-sign").classList.remove("hidden"); }, 500);
       setTimeout(() => $("more-btn").classList.remove("hidden"), 1800);
     };
-    $("more-btn").onclick = () => go(6);
+    $("more-btn").onclick = () => {
+      show("giftbox");
+      const box = $("gift-box");
+      box.classList.remove("open");
+      box.onclick = () => {
+        if (box.classList.contains("open")) return;
+        box.classList.add("open");
+        if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+        flash(); starBurst(80);
+        setTimeout(() => go(6), 1500);
+      };
+    };
   }
 
   function showActB() {
@@ -127,7 +140,8 @@
     $("s-nota").textContent = finalData.nota;
     show("final-b");
     confetti(140);
-    setTimeout(() => confetti(80), 1200);
+    setTimeout(() => confetti(90), 1200);
+    setTimeout(() => starBurst(60), 2400);
   }
 
   // ---------- Candado ----------
@@ -146,7 +160,7 @@
     const v = $("lock-input").value;
     if (!v.trim()) return;
     $("lock-error").textContent = "Abriendo…";
-    if (await unlock(v)) { $("lock-error").textContent = ""; go(state.stage || 0); return; }
+    if (await unlock(v)) { $("lock-error").textContent = ""; flash(); starBurst(50); go(state.stage || 0); return; }
     lockFails++;
     const MAX = 3;
     if (lockFails < MAX) {
@@ -160,23 +174,84 @@
   };
 
 
-  // ---------- Decoración ----------
-  const petals = $("petals");
-  for (let i = 0; i < 14; i++) {
-    const p = document.createElement("div");
-    p.className = "petal";
-    p.style.left = Math.random() * 100 + "vw";
-    p.style.animationDuration = 9 + Math.random() * 10 + "s";
-    p.style.animationDelay = -Math.random() * 18 + "s";
-    p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
-    p.style.transform = `scale(${0.6 + Math.random() * 0.8})`;
-    if (Math.random() < .35) p.style.background = "#e9d8b4";
-    petals.appendChild(p);
+  // ---------- Decoración: cielo de Reyes ----------
+  const canvas = $("sky"), ctx = canvas.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, stars = [], snow = [], shooting = null;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: Math.round(W * H / 5000) }, () => ({
+      x: Math.random() * W, y: Math.random() * H * .85, r: Math.random() * 1.3 + .2,
+      p: Math.random() * Math.PI * 2, s: .6 + Math.random() * 1.8, gold: Math.random() < .18,
+    }));
+    snow = Array.from({ length: Math.round(W / 7) }, () => newFlake(true));
+  }
+  function newFlake(anywhere) {
+    return { x: Math.random() * W, y: anywhere ? Math.random() * H : -10, r: Math.random() * 2.4 + .6,
+             v: .3 + Math.random() * .8, d: Math.random() * Math.PI * 2, a: .35 + Math.random() * .5 };
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const st of stars) {
+      const a = .35 + .65 * Math.abs(Math.sin(st.p + t / 1000 * st.s));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = st.gold ? "#ffe3a0" : "#ffffff";
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 7); ctx.fill();
+      if (st.r > 1.2 && a > .85) { // destello en cruz
+        ctx.globalAlpha = a * .5; ctx.fillRect(st.x - st.r * 3, st.y - .3, st.r * 6, .6); ctx.fillRect(st.x - .3, st.y - st.r * 3, .6, st.r * 6);
+      }
+    }
+    for (const f of snow) {
+      f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .4;
+      if (f.y > H + 10) Object.assign(f, newFlake(false));
+      ctx.globalAlpha = f.a; ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
+    }
+    if (!shooting && Math.random() < .004) {
+      shooting = { x: Math.random() * W * .7 + W * .2, y: Math.random() * H * .3, vx: -(6 + Math.random() * 4), vy: 2.5 + Math.random() * 2, life: 1 };
+    }
+    if (shooting) {
+      const sh = shooting, g = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 14, sh.y - sh.vy * 14);
+      g.addColorStop(0, "rgba(255,240,200," + sh.life + ")"); g.addColorStop(1, "rgba(255,240,200,0)");
+      ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(sh.x - sh.vx * 14, sh.y - sh.vy * 14); ctx.stroke();
+      sh.x += sh.vx; sh.y += sh.vy; sh.life -= .012;
+      if (sh.life <= 0 || sh.x < -100) shooting = null;
+    }
+    ctx.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  addEventListener("resize", resize);
+  resize(); requestAnimationFrame(frame);
+
+  function flash() {
+    const f = document.createElement("div");
+    f.className = "flash"; document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1100);
+  }
+
+  function starBurst(n) {
+    const box = $("confetti");
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("div");
+      c.className = "conf star";
+      c.textContent = Math.random() < .5 ? "✦" : "★";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.fontSize = 10 + Math.random() * 16 + "px";
+      c.style.animationDelay = Math.random() * .8 + "s";
+      c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      c.style.setProperty("--rot", Math.random() * 720 + "deg");
+      box.appendChild(c);
+      setTimeout(() => c.remove(), 4500);
+    }
   }
 
   function confetti(n) {
     const box = $("confetti");
-    const colors = ["#e8b4b8", "#c97b84", "#c9a96e", "#e9d8b4", "#7a3e48", "#ffffff"];
+    const colors = ["#d9b870", "#f3e2b0", "#a8323a", "#ffffff", "#c9a45a", "#2f6b4f"];
     for (let i = 0; i < n; i++) {
       const c = document.createElement("div");
       c.className = "conf";
