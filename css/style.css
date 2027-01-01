@@ -247,7 +247,7 @@ input[type="text"]:focus { border-color: var(--gold-2); box-shadow: 0 0 0 5px rg
 .doc-fields dt { font: 700 .66rem "Cinzel", serif; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); padding-top: 4px; }
 .doc-fields dd { margin: 0; font-family: "Courier New", monospace; font-size: .95rem; }
 .doc-res { font-weight: 700; font-size: 1.1rem; color: var(--wine); animation: enter .8s both; }
-.doc-sign { font-family: "Great Vibes", cursive; text-align: right; font-size: 1.9rem; color: var(--wine); margin: 0; animation: enter .8s .3s both; }
+.doc-sign { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; text-align: right; font-size: 1.6rem; color: var(--wine); margin: 0; animation: enter .8s .3s both; }
 .doc-foot { font-size: .78rem; font-style: italic; color: var(--muted); text-align: center; margin: 14px 0 0; }
 .stamp {
   position: absolute; top: 42%; left: 50%;
@@ -326,7 +326,7 @@ input[type="text"]:focus { border-color: var(--gold-2); box-shadow: 0 0 0 5px rg
 @keyframes float { 50% { transform: translateY(-8px) rotate(-4deg); } }
 .coupon-meta { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 1.05rem; margin-top: 12px; }
 .coupon-valid { margin-top: 18px; font-family: "Great Vibes", cursive; color: var(--gold-deep); font-size: 1.7rem; line-height: 1.2; }
-.note { font-family: "Great Vibes", cursive; text-align: center; color: var(--gold-light); font-size: 1.65rem; line-height: 1.3; padding: 0 10px; text-shadow: 0 0 14px rgba(255, 215, 130, .5); animation: enter 1s .6s both; }
+.note { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; text-align: center; color: var(--gold-light); font-size: 1.35rem; line-height: 1.3; padding: 0 10px; text-shadow: 0 0 14px rgba(255, 215, 130, .5); animation: enter 1s .6s both; }
 
 /* ---------- Confeti dorado y rojo ---------- */
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
