@@ -13,6 +13,16 @@
     "Ya casi. Queda la última, y es la que abre la caja.",
   ];
 
+  const BONUS = [
+    { key: "safe", eyebrow: "Prueba extra 1 de 3", title: "La caja fuerte de los Reyes" },
+    { key: "stars", eyebrow: "Prueba extra 2 de 3", title: "Atrapa las estrellas" },
+    { key: "letter", eyebrow: "Prueba extra 3 de 3 · ahora sí, la última", title: "Carta a los Reyes" },
+  ];
+  const BONUS_BETWEEN = [
+    "¡Clic! Sabía que te acordarías… con un poquito de ayuda 😌",
+    "Reflejos de campeona ⭐ Ya solo queda una.",
+  ];
+
   let content = null, finalBox = null, finalData = null;
   let state = load();
 
@@ -43,17 +53,18 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function hearts(n) {
+  function hearts(n, total = 5) {
     const p = $("progress");
     p.classList.remove("hidden");
+    p.classList.toggle("many", total > 5);
     p.innerHTML = "";
-    for (let i = 0; i < 5; i++) { const s = document.createElement("span"); s.textContent = "★"; if (i < n) s.className = "on"; p.appendChild(s); }
+    for (let i = 0; i < total; i++) { const s = document.createElement("span"); s.textContent = "★"; if (i < n) s.className = "on"; p.appendChild(s); }
   }
 
-  // stage: 0 bienvenida, 1-4 juegos, 5 final 1, 6 final 2
+  // stage: 0 bienvenida, 1-4 juegos, 5 final 1 (luego pruebas extra y caja), 6 final 2
   function go(stage) {
     state.stage = stage; save();
-    hearts(Math.min(stage - 1, 4) + (stage >= 6 ? 1 : 0));
+    if (stage <= 5) hearts(Math.min(stage - 1, 4) + (stage >= 5 ? 1 : 0));
     if (stage === 0) return showWelcome();
     if (stage <= 4) return playGame(stage - 1);
     if (stage === 5) return showActA();
@@ -68,21 +79,54 @@
     show("welcome");
   }
 
-  function playGame(i) {
-    const g = GAMES[i];
+  function runGame(g, onDone) {
     $("game-eyebrow").textContent = g.eyebrow;
     $("game-title").textContent = g.title;
     const body = $("game-body");
     body.innerHTML = "";
     show("game");
-    window.Games[g.key](body, content, () => {
+    window.Games[g.key](body, content, onDone, { unlockFinal });
+  }
+
+  function between(title, text, btn, next) {
+    $("between-title").textContent = title;
+    $("between-text").textContent = text;
+    $("between-go").innerHTML = `<span>${btn}</span>`;
+    $("between-go").onclick = next;
+    show("between");
+  }
+
+  function playGame(i) {
+    runGame(GAMES[i], () => {
       if (i === GAMES.length - 1) { confetti(60); return go(5); }
       hearts(i + 1);
-      $("between-text").textContent = BETWEEN[i];
-      $("between-go").onclick = () => go(i + 2);
-      show("between");
+      between("¡Prueba superada!", BETWEEN[i], "Siguiente prueba", () => go(i + 2));
       confetti(40);
-    }, { unlockFinal });
+    });
+  }
+
+  // Pruebas extra, entre el primer regalo y la caja sorpresa
+  function playBonus(i) {
+    hearts(5 + i, 5 + BONUS.length);
+    runGame(BONUS[i], () => {
+      hearts(6 + i, 5 + BONUS.length);
+      if (i === BONUS.length - 1) { confetti(60); return showGiftbox(); }
+      between("¡Prueba superada!", BONUS_BETWEEN[i], "Siguiente prueba", () => playBonus(i + 1));
+      confetti(40);
+    });
+  }
+
+  function showGiftbox() {
+    show("giftbox");
+    const box = $("gift-box");
+    box.classList.remove("open");
+    box.onclick = () => {
+      if (box.classList.contains("open")) return;
+      box.classList.add("open");
+      if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+      flash(); starBurst(80);
+      setTimeout(() => go(6), 1500);
+    };
   }
 
   async function unlockFinal(answer) {
@@ -108,16 +152,8 @@
     $("more-btn").classList.add("hidden");
     setTimeout(() => $("more-btn").classList.remove("hidden"), 3500);
     $("more-btn").onclick = () => {
-      show("giftbox");
-      const box = $("gift-box");
-      box.classList.remove("open");
-      box.onclick = () => {
-        if (box.classList.contains("open")) return;
-        box.classList.add("open");
-        if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
-        flash(); starBurst(80);
-        setTimeout(() => go(6), 1500);
-      };
+      hearts(5, 5 + BONUS.length);
+      between("Aún no… 😏", "Los Reyes dicen que el siguiente paquete hay que ganárselo. Tres pruebas más, rapiditas. ¿Lista?", "Vamos allá", () => playBonus(0));
     };
   }
 
@@ -135,6 +171,7 @@
     $("m-sign").textContent = "— " + m.firma;
     $("s-nota").textContent = finalData.nota;
     if (m.vale) { $("m-vale-k").textContent = m.vale.kicker; $("m-vale-t").textContent = m.vale.titulo; $("m-vale-d").textContent = m.vale.detalle; }
+    hearts(5 + BONUS.length, 5 + BONUS.length);
     show("final-a");
     $("stamp-btn").onclick = () => {
       $("stamp").classList.add("on");
