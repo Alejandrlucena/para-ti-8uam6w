@@ -2,21 +2,21 @@
   const $ = id => document.getElementById(id);
   const STORE = "para-ti-state";
   const GAMES = [
-    { key: "quiz", eyebrow: "Prueba 1 de 4", title: "Rebobinemos un poco… ⏪" },
-    { key: "memory", eyebrow: "Prueba 2 de 4", title: "Parejas con pista" },
-    { key: "wordsearch", eyebrow: "Prueba 3 de 4", title: "Sopa de letras" },
-    { key: "riddle", eyebrow: "Prueba 4 de 4 · la última", title: "El acertijo que abre tu regalo" },
+    { key: "quiz", eyebrow: "Prueba 1 de 7", title: "Rebobinemos un poco… ⏪" },
+    { key: "memory", eyebrow: "Prueba 2 de 7", title: "Parejas con pista" },
+    { key: "wordsearch", eyebrow: "Prueba 3 de 7", title: "Sopa de letras" },
+    { key: "riddle", eyebrow: "Prueba 4 de 7", title: "El acertijo que abre tu regalo" },
   ];
   const BETWEEN = [
     "No se te escapa ni un detalle… eso es que lo nuestro te importa 😌",
     "Buena memoria… vamos a por la siguiente 😏",
-    "Ya casi. Queda la última, y es la que abre la caja.",
+    "La siguiente es especial: es la que abre la caja 🎁",
   ];
 
   const BONUS = [
-    { key: "safe", eyebrow: "Prueba extra 1 de 3", title: "La caja fuerte de los Reyes" },
-    { key: "stars", eyebrow: "Prueba extra 2 de 3", title: "Atrapa las estrellas" },
-    { key: "letter", eyebrow: "Prueba extra 3 de 3 · ahora sí, la última", title: "Carta a los Reyes" },
+    { key: "safe", eyebrow: "Prueba 5 de 7", title: "La caja fuerte de los Reyes" },
+    { key: "stars", eyebrow: "Prueba 6 de 7", title: "Atrapa las estrellas" },
+    { key: "letter", eyebrow: "Prueba 7 de 7 · ahora sí, la última", title: "Carta a los Reyes" },
   ];
   const BONUS_BETWEEN = [
     "¡Clic! Sabía que te acordarías… con un poquito de ayuda 😌",
@@ -53,7 +53,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function hearts(n, total = 5) {
+  function hearts(n, total = 5 + BONUS.length) {
     const p = $("progress");
     p.classList.remove("hidden");
     p.classList.toggle("many", total > 5);
