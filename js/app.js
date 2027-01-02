@@ -53,7 +53,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function hearts(n, total = 5 + BONUS.length) {
+  function hearts(n, total = GAMES.length + BONUS.length) {
     const p = $("progress");
     p.classList.remove("hidden");
     p.classList.toggle("many", total > 5);
@@ -64,7 +64,7 @@
   // stage: 0 bienvenida, 1-4 juegos, 5 final 1 (luego pruebas extra y caja), 6 final 2
   function go(stage) {
     state.stage = stage; save();
-    if (stage <= 5) hearts(Math.min(stage - 1, 4) + (stage >= 5 ? 1 : 0));
+    if (stage <= 5) hearts(Math.min(stage - 1, GAMES.length));
     if (stage === 0) return showWelcome();
     if (stage <= 4) return playGame(stage - 1);
     if (stage === 5) return showActA();
@@ -107,9 +107,9 @@
 
   // Pruebas extra, entre el primer regalo y la caja sorpresa
   function playBonus(i) {
-    hearts(5 + i, 5 + BONUS.length);
+    hearts(GAMES.length + i);
     runGame(BONUS[i], () => {
-      hearts(6 + i, 5 + BONUS.length);
+      hearts(GAMES.length + i + 1);
       if (i === BONUS.length - 1) { confetti(60); return showGiftbox(); }
       between("¡Prueba superada!", BONUS_BETWEEN[i], "Siguiente prueba", () => playBonus(i + 1));
       confetti(40);
@@ -152,7 +152,7 @@
     $("more-btn").classList.add("hidden");
     setTimeout(() => $("more-btn").classList.remove("hidden"), 3500);
     $("more-btn").onclick = () => {
-      hearts(5, 5 + BONUS.length);
+      hearts(GAMES.length);
       between("Aún no… 😏", "Los Reyes dicen que el siguiente paquete hay que ganárselo. Tres pruebas más, rapiditas. ¿Lista?", "Vamos allá", () => playBonus(0));
     };
   }
@@ -181,7 +181,7 @@
     $("m-sign").textContent = "— " + m.firma;
     $("s-nota").textContent = finalData.nota;
     if (m.vale) { $("m-vale-k").textContent = m.vale.kicker; $("m-vale-t").textContent = m.vale.titulo; $("m-vale-d").textContent = m.vale.detalle; }
-    hearts(5 + BONUS.length, 5 + BONUS.length);
+    hearts(GAMES.length + BONUS.length);
     show("final-a");
     $("stamp-btn").onclick = () => {
       $("stamp").classList.add("on");
