@@ -92,28 +92,21 @@
     return true;
   }
 
+  // Final 1: regalo para los dos
   function showActA() {
-    const m = finalData.acto1;
-    $("m-kicker").textContent = m.emisor;
-    $("stamp").textContent = m.sello;
-    $("m-exp").textContent = m.expediente;
-    $("m-title").textContent = m.titulo;
-    $("m-name").textContent = content.name;
-    $("m-motivo").textContent = m.motivo;
-    $("m-importe").textContent = m.importe;
-    $("m-res").textContent = m.resolucion;
-    $("m-sign").textContent = "— " + m.firma;
-    if (m.vale) { $("m-vale-k").textContent = m.vale.kicker; $("m-vale-t").textContent = m.vale.titulo; $("m-vale-d").textContent = m.vale.detalle; }
-    show("final-a");
-    $("stamp-btn").onclick = () => {
-      $("stamp").classList.add("on");
-      document.querySelector("#final-a .doc").classList.add("thud");
-      setTimeout(() => starBurst(40), 350);
-      $("stamp-btn").classList.add("hidden");
-      if (navigator.vibrate) navigator.vibrate(60);
-      setTimeout(() => { $("m-res").classList.remove("hidden"); if (m.vale) $("m-vale").classList.remove("hidden"); $("m-sign").classList.remove("hidden"); }, 500);
-      setTimeout(() => $("more-btn").classList.remove("hidden"), 1800);
-    };
+    const s = finalData.acto2;
+    $("s-title").textContent = s.titulo;
+    $("s-icon").textContent = s.icono;
+    $("s-main").textContent = s.regalo;
+    $("s-mensaje").textContent = s.mensaje;
+    $("s-lugar").textContent = "📍 " + s.lugar;
+    $("s-fecha").textContent = "🗓️ " + s.fecha;
+    $("s-cierre").textContent = s.cierre || "";
+    show("final-b");
+    confetti(120);
+    setTimeout(() => starBurst(50), 1200);
+    $("more-btn").classList.add("hidden");
+    setTimeout(() => $("more-btn").classList.remove("hidden"), 3500);
     $("more-btn").onclick = () => {
       show("giftbox");
       const box = $("gift-box");
@@ -128,20 +121,32 @@
     };
   }
 
+  // Final 2: la sorpresa
   function showActB() {
-    const s = finalData.acto2;
-    $("s-title").textContent = s.titulo;
-    $("s-icon").textContent = s.icono;
-    $("s-main").textContent = s.regalo;
-    $("s-mensaje").textContent = s.mensaje;
-    $("s-lugar").textContent = "📍 " + s.lugar;
-    $("s-fecha").textContent = "🗓️ " + s.fecha;
-    $("s-cierre").textContent = s.cierre || "";
+    const m = finalData.acto1;
+    $("m-kicker").textContent = m.emisor;
+    $("stamp").textContent = m.sello;
+    $("m-exp").textContent = m.expediente;
+    $("m-title").textContent = m.titulo;
+    $("m-name").textContent = content.name;
+    $("m-motivo").textContent = m.motivo;
+    $("m-importe").textContent = m.importe;
+    $("m-res").textContent = m.resolucion;
+    $("m-sign").textContent = "— " + m.firma;
     $("s-nota").textContent = finalData.nota;
-    show("final-b");
-    confetti(140);
-    setTimeout(() => confetti(90), 1200);
-    setTimeout(() => starBurst(60), 2400);
+    if (m.vale) { $("m-vale-k").textContent = m.vale.kicker; $("m-vale-t").textContent = m.vale.titulo; $("m-vale-d").textContent = m.vale.detalle; }
+    show("final-a");
+    $("stamp-btn").onclick = () => {
+      $("stamp").classList.add("on");
+      document.querySelector("#final-a .doc").classList.add("thud");
+      setTimeout(() => starBurst(40), 350);
+      $("stamp-btn").classList.add("hidden");
+      if (navigator.vibrate) navigator.vibrate(60);
+      setTimeout(() => { $("m-res").classList.remove("hidden"); if (m.vale) $("m-vale").classList.remove("hidden"); $("m-sign").classList.remove("hidden"); }, 500);
+      setTimeout(() => { $("s-nota").classList.remove("hidden"); confetti(140); }, 1800);
+      setTimeout(() => confetti(90), 3000);
+      setTimeout(() => starBurst(60), 4200);
+    };
   }
 
   // ---------- Candado ----------
