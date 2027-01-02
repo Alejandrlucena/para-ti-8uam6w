@@ -1,6 +1,6 @@
 window.Games = window.Games || {};
 
-// Caja fuerte: tres ruedas (día, mes, año) y pistas que aparecen con cada fallo.
+// Cofre con cerradura de rodillos (día, mes, año) y pistas que aparecen con cada fallo.
 window.Games.safe = function (body, content, done) {
   const cfg = content.safe;
   const wheels = [
@@ -9,48 +9,66 @@ window.Games.safe = function (body, content, done) {
     { label: "Año", min: 24, max: 27, v: 27 },
   ];
   let fails = 0, opened = false;
+  const pad = n => String(n).padStart(2, "0");
+  const wrap = (w, n) => (n > w.max ? w.min : n < w.min ? w.max : n);
+  const chevron = d => `<svg viewBox="0 0 24 12" aria-hidden="true"><path d="${d === "up" ? "M3 10 L12 3 L21 10" : "M3 2 L12 9 L21 2"}"/></svg>`;
 
   body.innerHTML = "";
   const intro = document.createElement("p");
   intro.className = "muted";
   intro.textContent = cfg.intro;
 
-  const safe = document.createElement("div");
-  safe.className = "safe";
-  safe.innerHTML = '<div class="safe-door"><div class="safe-bolts"><i></i><i></i><i></i><i></i></div><div class="safe-wheels"></div><div class="safe-handle"><span></span></div></div>';
-  const row = safe.querySelector(".safe-wheels");
+  const chest = document.createElement("div");
+  chest.className = "chest";
+  chest.innerHTML = `
+    <div class="chest-rays"></div>
+    <div class="chest-lid"><span class="chest-band"></span><span class="chest-band r"></span><span class="chest-gem">✦</span></div>
+    <div class="chest-body">
+      <span class="chest-band"></span><span class="chest-band r"></span>
+      <div class="chest-plate"><div class="chest-drums"></div></div>
+    </div>`;
+  const drums = chest.querySelector(".chest-drums");
 
-  const pad = n => String(n).padStart(2, "0");
   wheels.forEach(w => {
     const col = document.createElement("div");
-    col.className = "safe-wheel";
-    col.innerHTML = `<button type="button" class="safe-arrow" aria-label="Subir ${w.label}">▲</button><div class="safe-num"><span></span></div><button type="button" class="safe-arrow" aria-label="Bajar ${w.label}">▼</button><small>${w.label}</small>`;
-    const num = col.querySelector(".safe-num span");
-    const set = (dir) => {
-      w.v = w.v + dir > w.max ? w.min : w.v + dir < w.min ? w.max : w.v + dir;
-      num.textContent = pad(w.v);
-      num.classList.remove("roll-up", "roll-down"); void num.offsetWidth;
-      if (dir) num.classList.add(dir > 0 ? "roll-up" : "roll-down");
-      if (dir && navigator.vibrate) navigator.vibrate(8);
+    col.className = "drum-col";
+    col.innerHTML = `<button type="button" class="drum-btn" aria-label="Subir ${w.label}">${chevron("up")}</button>
+      <div class="drum"><div class="drum-strip"><span></span><span></span><span></span></div></div>
+      <button type="button" class="drum-btn" aria-label="Bajar ${w.label}">${chevron("down")}</button>
+      <small>${w.label}</small>`;
+    const drum = col.querySelector(".drum"), strip = col.querySelector(".drum-strip"), cells = strip.querySelectorAll("span");
+    const render = dir => {
+      cells[0].textContent = pad(wrap(w, w.v - 1));
+      cells[1].textContent = pad(w.v);
+      cells[2].textContent = pad(wrap(w, w.v + 1));
+      strip.classList.remove("up", "down"); void strip.offsetWidth;
+      if (dir) strip.classList.add(dir > 0 ? "up" : "down");
     };
-    const [up, down] = col.querySelectorAll(".safe-arrow");
-    repeat(up, () => set(1));
-    repeat(down, () => set(-1));
-    // Deslizar el dedo sobre el número también gira la rueda
-    let y0 = null;
-    col.querySelector(".safe-num").addEventListener("pointerdown", e => { y0 = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); });
-    col.querySelector(".safe-num").addEventListener("pointermove", e => {
+    const step = dir => { w.v = wrap(w, w.v + dir); render(dir); if (navigator.vibrate) navigator.vibrate(6); };
+    const [up, down] = col.querySelectorAll(".drum-btn");
+    hold(up, () => step(1));
+    hold(down, () => step(-1));
+    // Tocar el número de arriba/abajo o deslizar el dedo también gira el rodillo
+    let y0 = null, moved = false;
+    drum.addEventListener("pointerdown", e => { y0 = e.clientY; moved = false; drum.setPointerCapture(e.pointerId); });
+    drum.addEventListener("pointermove", e => {
       if (y0 === null) return;
       const dy = e.clientY - y0;
-      if (Math.abs(dy) > 22) { set(dy < 0 ? 1 : -1); y0 = e.clientY; }
+      if (Math.abs(dy) > 20) { step(dy < 0 ? 1 : -1); y0 = e.clientY; moved = true; }
     });
-    col.querySelector(".safe-num").addEventListener("pointerup", () => { y0 = null; });
-    set(0);
-    row.appendChild(col);
+    drum.addEventListener("pointerup", e => {
+      if (!moved && y0 !== null) {
+        const r = drum.getBoundingClientRect();
+        if (e.clientY < r.top + r.height / 3) step(-1);
+        else if (e.clientY > r.bottom - r.height / 3) step(1);
+      }
+      y0 = null;
+    });
+    render(0);
+    drums.appendChild(col);
   });
 
-  // Mantener pulsada una flecha sigue girando
-  function repeat(btn, fn) {
+  function hold(btn, fn) {
     let t1, t2;
     const stop = () => { clearTimeout(t1); clearInterval(t2); };
     btn.addEventListener("pointerdown", e => { e.preventDefault(); fn(); t1 = setTimeout(() => { t2 = setInterval(fn, 110); }, 380); });
@@ -58,36 +76,37 @@ window.Games.safe = function (body, content, done) {
   }
 
   const open = document.createElement("button");
-  open.className = "btn";
+  open.className = "btn chest-open";
   open.type = "button";
-  open.innerHTML = "<span>Abrir la caja fuerte</span>";
-  const hint = document.createElement("p");
-  hint.className = "hint";
+  open.innerHTML = "<span>Abrir el cofre</span>";
   const err = document.createElement("p");
-  err.className = "error";
-  body.append(intro, safe, open, hint, err);
+  err.className = "error center";
+  const hints = document.createElement("div");
+  hints.className = "chest-hints";
+  body.append(intro, chest, open, err, hints);
 
   open.onclick = () => {
     if (opened) return;
-    const ok = wheels.every((w, i) => w.v === cfg.code[i]);
-    const handle = safe.querySelector(".safe-handle");
-    handle.classList.remove("turn", "jam"); void handle.offsetWidth;
-    if (ok) {
+    if (wheels.every((w, i) => w.v === cfg.code[i])) {
       opened = true;
       err.textContent = "";
-      handle.classList.add("turn");
+      open.classList.add("hidden");
+      chest.classList.add("unlocked");
       if (navigator.vibrate) navigator.vibrate([30, 40, 80]);
-      setTimeout(() => safe.classList.add("open"), 650);
-      setTimeout(done, 2100);
+      setTimeout(() => chest.classList.add("open"), 500);
+      setTimeout(done, 3000);
       return;
     }
-    handle.classList.add("jam");
     fails++;
     err.textContent = "Clonc… esa no es la combinación.";
-    safe.classList.remove("shake"); void safe.offsetWidth; safe.classList.add("shake");
+    chest.classList.remove("rattle"); void chest.offsetWidth; chest.classList.add("rattle");
     if (navigator.vibrate) navigator.vibrate(120);
-    const shown = cfg.hints.slice(0, Math.min(fails, cfg.hints.length));
-    hint.innerHTML = "";
-    shown.forEach(h => { const p = document.createElement("span"); p.textContent = h; hint.appendChild(p); });
+    const h = cfg.hints[fails - 1];
+    if (h) {
+      const p = document.createElement("p");
+      p.className = "chest-hint";
+      p.textContent = h;
+      hints.appendChild(p);
+    }
   };
 };

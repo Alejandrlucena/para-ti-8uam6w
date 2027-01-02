@@ -14,13 +14,13 @@
   ];
 
   const BONUS = [
-    { key: "safe", eyebrow: "Prueba 5 de 7", title: "La caja fuerte de los Reyes" },
-    { key: "stars", eyebrow: "Prueba 6 de 7", title: "Atrapa las estrellas" },
+    { key: "safe", eyebrow: "Prueba 5 de 7", title: "El cofre de los Reyes" },
+    { key: "stars", eyebrow: "Prueba 6 de 7", title: "Una constelación para ti" },
     { key: "letter", eyebrow: "Prueba 7 de 7 · ahora sí, la última", title: "Carta a los Reyes" },
   ];
   const BONUS_BETWEEN = [
-    "¡Clic! Sabía que te acordarías… con un poquito de ayuda 😌",
-    "Reflejos de campeona ⭐ Ya solo queda una.",
+    "¡Clic! Sabía que te acordarías… (con un poquito de ayuda 😌)",
+    "Has dibujado un corazón en el cielo… ✨ Ya solo queda una.",
   ];
 
   let content = null, finalBox = null, finalData = null;
