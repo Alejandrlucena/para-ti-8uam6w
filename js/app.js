@@ -157,6 +157,16 @@
     };
   }
 
+  // Reduce la letra hasta que el texto quepa en una sola línea
+  function fitLine(el) {
+    el.style.fontSize = "";
+    const box = el.parentElement, cs = getComputedStyle(box);
+    const max = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    el.style.display = "inline-block";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > max && fs > 12) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+  }
+
   // Final 2: la sorpresa
   function showActB() {
     const m = finalData.acto1;
@@ -179,7 +189,7 @@
       setTimeout(() => starBurst(40), 350);
       $("stamp-btn").classList.add("hidden");
       if (navigator.vibrate) navigator.vibrate(60);
-      setTimeout(() => { $("m-res").classList.remove("hidden"); if (m.vale) $("m-vale").classList.remove("hidden"); $("m-sign").classList.remove("hidden"); }, 500);
+      setTimeout(() => { $("m-res").classList.remove("hidden"); if (m.vale) { $("m-vale").classList.remove("hidden"); fitLine($("m-vale-t")); } $("m-sign").classList.remove("hidden"); }, 500);
       setTimeout(() => { $("s-nota").classList.remove("hidden"); confetti(140); }, 1800);
       setTimeout(() => confetti(90), 3000);
       setTimeout(() => starBurst(60), 4200);

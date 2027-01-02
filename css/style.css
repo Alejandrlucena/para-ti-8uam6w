@@ -272,7 +272,7 @@ input[type="text"]:focus { border-color: var(--gold-2); box-shadow: 0 0 0 5px rg
 }
 .vale::after { content: ""; position: absolute; top: 0; bottom: 0; width: 35%; left: -50%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .8), transparent); transform: skewX(-20deg); animation: sweep 3.6s 1s ease-in-out infinite; }
 .vale-k { font: 700 .66rem "Cinzel", serif; text-transform: uppercase; letter-spacing: .26em; color: var(--gold-deep); }
-.vale-t { font: 700 1.35rem "Cinzel", serif; color: var(--wine); }
+.vale-t { font: 700 1.35rem "Cinzel", serif; color: var(--wine); white-space: nowrap; }
 .vale-d { color: var(--muted); font-style: italic; font-size: 1.05rem; }
 
 /* ---------- Caja sorpresa ---------- */
