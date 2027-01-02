@@ -50,21 +50,46 @@ window.Games.letter = function (body, content, done) {
   send.className = "btn";
   send.disabled = true;
   send.innerHTML = "<span>Enviar la carta ✉️</span>";
-  const reply = document.createElement("p");
+  const reply = document.createElement("div");
   reply.className = "letter-reply hidden";
-  reply.textContent = cfg.respuesta;
+  const rt = document.createElement("p");
+  rt.textContent = cfg.respuesta;
+  const rs = document.createElement("p");
+  rs.className = "letter-reply-sign";
+  rs.textContent = "Melchor, Gaspar y Baltasar";
+  reply.append(rt, rs);
   body.append(intro, paper, send, reply);
 
   function check() { send.disabled = !inputs.every(x => x.value.trim().length >= 2); }
 
   send.onclick = () => {
     if (send.disabled) return;
-    inputs.forEach(x => { x.blur(); x.readOnly = true; });
     send.classList.add("hidden");
-    paper.classList.add("fly");
+    // La carta se pasa a limpio: cada respuesta queda escrita a mano
+    inputs.forEach(x => {
+      x.blur();
+      const w = document.createElement("span");
+      w.className = "letter-written";
+      w.textContent = x.value.trim();
+      x.replaceWith(w);
+    });
+    paper.classList.add("sent");
+    const seal = document.createElement("span");
+    seal.className = "letter-seal";
+    seal.textContent = "✦";
+    paper.appendChild(seal);
     if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
-    setTimeout(() => reply.classList.remove("hidden"), 1100);
-    setTimeout(done, 3300);
+    setTimeout(() => {
+      reply.classList.remove("hidden");
+      reply.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 1400);
+    setTimeout(() => { go.classList.remove("hidden"); }, 3000);
   };
+  const go = document.createElement("button");
+  go.type = "button";
+  go.className = "btn hidden";
+  go.innerHTML = "<span>Seguir ✨</span>";
+  go.onclick = () => done();
+  body.appendChild(go);
   paper.onsubmit = e => e.preventDefault();
 };

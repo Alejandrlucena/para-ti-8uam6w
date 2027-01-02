@@ -176,6 +176,8 @@ input[type="text"]:focus { border-color: var(--gold-2); box-shadow: 0 0 0 5px rg
 }
 #progress span { font-size: 1.5rem; color: rgba(255, 255, 255, .22); transition: color .5s; }
 #progress span.on { color: var(--gold); text-shadow: 0 0 12px rgba(255, 215, 130, .95); animation: starOn .8s cubic-bezier(.3, 1.8, .5, 1) both; }
+#progress span.new { animation: starNew 1s cubic-bezier(.3, 1.8, .5, 1) both; }
+@keyframes starNew { 0% { transform: scale(0) rotate(-180deg); opacity: 0; } 60% { color: #fff3c8; text-shadow: 0 0 16px rgba(255, 215, 130, 1); } 100% { transform: none; opacity: 1; } }
 @keyframes starOn { 0% { transform: scale(.3) rotate(-90deg); } 100% { transform: scale(1.15) rotate(0); } }
 
 /* ---------- Quiz ---------- */
@@ -472,5 +474,21 @@ input[type="text"]:focus { border-color: var(--gold-2); box-shadow: 0 0 0 5px rg
 .letter .letter-input:focus { border-bottom-color: var(--gold-deep); box-shadow: 0 6px 10px -8px rgba(168, 130, 60, .8); }
 .letter-sign { margin: 4px 0 0; text-align: right; font-family: "Parisienne", cursive; font-size: 1.6rem; color: var(--wine); }
 .letter ~ .btn { display: block; margin: 0 auto; }
+.letter ~ .btn.hidden { display: none; }
 .letter ~ .btn:disabled { opacity: .45; filter: grayscale(.4); }
-.letter-reply { text-align: center; font-family: "Parisienne", cursive; font-size: 1.5rem; color: var(--gold-deep); margin: 0; animation: enter .9s both; }
+.letter-written { display: block; margin-top: 2px; padding: 2px 2px 4px; border-bottom: 1.5px solid rgba(201, 164, 90, .35); font: 1.5rem "Parisienne", cursive; color: var(--wine); line-height: 1.3; animation: ink .9s ease-out both; }
+.letter.sent { animation: sentGlow 1.2s ease-out; }
+@keyframes sentGlow { 40% { box-shadow: 0 10px 24px -10px rgba(59, 42, 34, .45), 0 0 0 2px var(--gold-2), 0 0 30px rgba(255, 215, 130, .9); } }
+.letter-seal {
+  position: absolute; left: 18px; bottom: -18px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 38% 35%, #c2484f, #8a2530 60%, #5e1820); color: #f3d9a0; font-size: 22px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .35), inset 0 0 0 4px rgba(0, 0, 0, .12); animation: sealDrop .7s .5s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes sealDrop { from { transform: scale(2.2) rotate(-30deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+.letter-reply {
+  margin: 26px 0 18px; padding: 18px 16px; border-radius: 12px; text-align: center;
+  background: linear-gradient(160deg, #1a2456, var(--night)); box-shadow: inset 0 0 0 1px rgba(217, 184, 112, .6), 0 10px 24px -12px rgba(0, 0, 0, .5);
+  animation: enter .9s both;
+}
+.letter-reply p { margin: 0; font-family: "Parisienne", cursive; font-size: 1.55rem; line-height: 1.3; color: var(--gold-light); text-shadow: 0 0 12px rgba(255, 215, 130, .5); }
+.letter-reply .letter-reply-sign { margin-top: 8px; font: 700 .7rem "Cinzel", serif; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); text-shadow: none; }

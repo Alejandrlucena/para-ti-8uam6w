@@ -2,15 +2,15 @@
   const $ = id => document.getElementById(id);
   const STORE = "para-ti-state";
   const GAMES = [
-    { key: "quiz", eyebrow: "Prueba 1 de 7", title: "Rebobinemos un poco… ⏪" },
-    { key: "memory", eyebrow: "Prueba 2 de 7", title: "Parejas con pista" },
-    { key: "wordsearch", eyebrow: "Prueba 3 de 7", title: "Sopa de letras" },
-    { key: "riddle", eyebrow: "Prueba 4 de 7", title: "El acertijo que abre tu regalo" },
+    { key: "quiz", eyebrow: "Prueba 1 de 4", title: "Rebobinemos un poco… ⏪" },
+    { key: "memory", eyebrow: "Prueba 2 de 4", title: "Parejas con pista" },
+    { key: "wordsearch", eyebrow: "Prueba 3 de 4", title: "Sopa de letras" },
+    { key: "riddle", eyebrow: "Prueba 4 de 4 · la última", title: "El acertijo que abre tu regalo" },
   ];
   const BETWEEN = [
     "No se te escapa ni un detalle… eso es que lo nuestro te importa 😌",
     "Buena memoria… vamos a por la siguiente 😏",
-    "La siguiente es especial: es la que abre la caja 🎁",
+    "Ya casi. Queda la última, y es la que abre la caja.",
   ];
 
   const BONUS = [
@@ -53,12 +53,21 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function hearts(n, total = GAMES.length + BONUS.length) {
+  // Hasta el primer regalo solo se ven las 4 pruebas; las extra se desbloquean después.
+  let bonusUnlocked = false, shownTotal = 0;
+  function hearts(n, total = GAMES.length + (bonusUnlocked ? BONUS.length : 0)) {
     const p = $("progress");
     p.classList.remove("hidden");
     p.classList.toggle("many", total > 5);
     p.innerHTML = "";
-    for (let i = 0; i < total; i++) { const s = document.createElement("span"); s.textContent = "★"; if (i < n) s.className = "on"; p.appendChild(s); }
+    for (let i = 0; i < total; i++) {
+      const s = document.createElement("span");
+      s.textContent = "★";
+      if (i < n) s.className = "on";
+      else if (shownTotal && i >= shownTotal) { s.className = "new"; s.style.animationDelay = (i - shownTotal) * 0.35 + "s"; }
+      p.appendChild(s);
+    }
+    shownTotal = total;
   }
 
   // stage: 0 bienvenida, 1-4 juegos, 5 final 1 (luego pruebas extra y caja), 6 final 2
@@ -152,8 +161,10 @@
     $("more-btn").classList.add("hidden");
     setTimeout(() => $("more-btn").classList.remove("hidden"), 3500);
     $("more-btn").onclick = () => {
+      bonusUnlocked = true;
       hearts(GAMES.length);
-      between("Aún no… 😏", "Los Reyes dicen que el siguiente paquete hay que ganárselo. Tres pruebas más, rapiditas. ¿Lista?", "Vamos allá", () => playBonus(0));
+      starBurst(30);
+      between("Aún no…", "Los Reyes dicen que el siguiente paquete hay que ganárselo 😏 Se acaban de desbloquear tres pruebas más ✨ ¿Lista?", "Vamos allá", () => playBonus(0));
     };
   }
 
